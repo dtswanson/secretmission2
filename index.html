@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MISSION 02: CRYPTO-DECRYPTION</title>
+    <style>
+        :root { --glow: #00f2ff; --bg: #050a10; --success: #6ef4a4; }
+        body { background-color: var(--bg); color: var(--glow); font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 10px; box-sizing: border-box; }
+        #terminal { width: 100%; max-width: 600px; border: 2px solid var(--glow); padding: 25px; background: rgba(0, 15, 25, 0.95); box-shadow: 0 0 30px rgba(0, 242, 255, 0.2); border-radius: 5px; }
+        
+        .header { text-align: center; border-bottom: 1px solid var(--glow); margin-bottom: 20px; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 2px; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        
+        .card { height: 75px; background: #0a1a2a; border: 1px solid #1a3a5a; display: flex; justify-content: center; align-items: center; cursor: pointer; font-size: 1.5rem; transition: all 0.2s ease; }
+        .card.flipped { background: #1a3a5a; border-color: var(--glow); color: #fff; transform: rotateY(180deg); }
+        .card.matched { background: rgba(110, 244, 164, 0.1); border-color: var(--success); color: var(--success); cursor: default; box-shadow: inset 0 0 10px var(--success); }
+        .card span { display: none; transform: rotateY(180deg); }
+        .card.flipped span, .card.matched span { display: block; }
+
+        #final { display: none; text-align: center; animation: fadeIn 1s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .logo-row { display: flex; justify-content: space-around; align-items: center; margin: 25px 0; }
+        .logo { height: 75px; filter: drop-shadow(0 0 8px rgba(255,255,255,0.4)); }
+        
+        .scrolling-loader { color: var(--success); font-weight: bold; font-size: 1.2rem; margin: 20px 0; min-height: 1.5rem; letter-spacing: 1px; }
+        .mission-briefing { border: 2px solid var(--success); background: rgba(110, 244, 164, 0.05); padding: 20px; margin: 15px 0; display: none; text-align: left; line-height: 1.6; }
+        
+        .mission-btn { 
+            display: inline-block; margin-top: 25px; padding: 12px 30px; 
+            border: 1px solid #ff0055; color: #ff0055; text-decoration: none; 
+            font-weight: bold; letter-spacing: 2px; transition: 0.3s; 
+        }
+        .mission-btn:hover { background: #ff0055; color: #fff; box-shadow: 0 0 15px #ff0055; }
+    </style>
+</head>
+<body>
+
+<div id="terminal">
+    <div id="game-area">
+        <div class="header">
+            <div>SIGNAL INTERCEPTED</div>
+            <div style="font-size: 0.7rem; color: #5b8fb9;">LINK NODES TO ESTABLISH UPLINK</div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p id="status" style="text-align: center; font-size: 0.8rem; margin-top: 20px;">> DATA NODES REMAINING: 16</p>
+    </div>
+
+    <div id="final">
+        <div class="header" style="color: var(--success); border-color: var(--success);">UPLINK ESTABLISHED</div>
+        
+        <div class="logo-row">
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/4/45/Colorado_Avalanche_logo.svg/500px-Colorado_Avalanche_logo.svg.png" alt="Avs">
+            <div style="font-size: 1.5rem; color: #fff;">VS</div>
+            <img class="logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/a/ac/Vegas_Golden_Knights_logo.svg/1200px-Vegas_Golden_Knights_logo.svg.png" alt="VGK">
+        </div>
+
+        <div id="seat-loader" class="scrolling-loader">> IDENTIFYING TARGET...</div>
+        
+        <div id="briefing-info" class="mission-briefing">
+            <div style="color: var(--success); font-weight: bold; border-bottom: 1px solid var(--success); margin-bottom: 10px;">TOP SECRET: MISSION OVERVIEW</div>
+            <strong>OBJECTIVE:</strong> Operation Arctic Strike (NHL)<br>
+            <strong>LOCATION:</strong> Ball Arena, Mile High District<br>
+            <strong>DATE:</strong> April 11, 2025<br>
+            <strong>INTEL:</strong> High-velocity glacial impact imminent.
+        </div>
+        
+        <a href="https://dtswanson.github.io/secretmission3/" id="next-btn" class="mission-btn" style="display:none;">PHASE 03 >></a>
+    </div>
+</div>
+
+<script>
+    const symbols = ['❄', '🏒', '⚔', '🏔', '⚡', '🧊', '🛡', '🧤'];
+    let cards = [...symbols, ...symbols];
+    let flippedCards = [];
+    let matchedCount = 0;
+
+    cards.sort(() => Math.random() - 0.5);
+
+    const grid = document.getElementById('grid');
+    cards.forEach((symbol, index) => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.symbol = symbol;
+        card.innerHTML = `<span>${symbol}</span>`;
+        card.addEventListener('click', flipCard);
+        grid.appendChild(card);
+    });
+
+    function flipCard() {
+        if (flippedCards.length < 2 && !this.classList.contains('flipped') && !this.classList.contains('matched')) {
+            this.classList.add('flipped');
+            flippedCards.push(this);
+            if (flippedCards.length === 2) checkMatch();
+        }
+    }
+
+    function checkMatch() {
+        const [c1, c2] = flippedCards;
+        if (c1.dataset.symbol === c2.dataset.symbol) {
+            c1.classList.add('matched'); c2.classList.add('matched');
+            matchedCount += 2; flippedCards = [];
+            document.getElementById('status').innerText = `> NODES REMAINING: ${16 - matchedCount}`;
+            if (matchedCount === 16) setTimeout(revealFinal, 600);
+        } else {
+            setTimeout(() => { c1.classList.remove('flipped'); c2.classList.remove('flipped'); flippedCards = []; }, 800);
+        }
+    }
+
+    function revealFinal() {
+        document.getElementById('game-area').style.display = 'none';
+        document.getElementById('final').style.display = 'block';
+        document.getElementById('terminal').style.borderColor = 'var(--success)';
+        startBriefingScroll();
+    }
+
+    function startBriefingScroll() {
+        const loader = document.getElementById('seat-loader');
+        const phrases = ["> SYNCING CHRONO-DATA...", "> RECOVERING LOGISTICS...", "> MAPPING BALL ARENA...", "> INTEL RETRIEVED."];
+        let i = 0;
+        
+        const interval = setInterval(() => {
+            loader.innerText = phrases[i];
+            i++;
+            if (i === phrases.length) {
+                clearInterval(interval);
+                setTimeout(showBriefing, 800);
+            }
+        }, 800);
+    }
+
+    function showBriefing() {
+        document.getElementById('seat-loader').style.display = 'none';
+        document.getElementById('briefing-info').style.display = 'block';
+        document.getElementById('next-btn').style.display = 'inline-block';
+    }
+</script>
+
+</body>
+</html>
